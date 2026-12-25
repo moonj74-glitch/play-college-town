@@ -2,13 +2,15 @@
 // the last copy of each file is kept so the town still opens with no connection, or while the
 // server is answering with an error of its own (500 and up). Saves live in
 // IndexedDB and are never touched here.
-const CACHE='college-town-v0.19.1';
+const CACHE='college-town-v0.19.3';
 // Each file is cached on its own, so one that fails to download doesn't leave the others out (GREV Vibe).
 // The game's own script and style have a new name in every build, so their names are read out of the page. Without them
 // a first visit could not be opened again offline: they had been fetched before this worker was there to keep them.
 const START=['./','./index.html','./favicon.svg','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
-const parts=()=>fetch('./index.html').then(r=>r.ok?r.text():'').then(t=>[...new Set(t.match(/\.\/assets\/[\w.-]+/g)||[])],()=>[]);
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>parts().then(p=>Promise.all([...START,...p].map(u=>c.add(u).catch(()=>{}))))));self.skipWaiting();});
+// GitHub Pages lets a browser reuse a file for ten minutes, so these ask past that: otherwise an update could store the old
+// page and script under the new name (found by the PC seat).
+const parts=()=>fetch('./index.html',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>[...new Set(t.match(/\.\/assets\/[\w.-]+/g)||[])],()=>[]);
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>parts().then(p=>Promise.all([...START,...p].map(u=>c.add(new Request(u,{cache:'no-cache'})).catch(()=>{}))))));self.skipWaiting();});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('college-town-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 const saved=r=>caches.match(r).then(m=>m||(r.mode==='navigate'?caches.match('./index.html'):undefined));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
