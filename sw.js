@@ -2,7 +2,7 @@
 // the last copy of each file is kept so the town still opens with no connection, or while the
 // server is answering with an error of its own (500 and up). Saves live in
 // IndexedDB and are never touched here.
-const CACHE='college-town-v0.21.0';
+const CACHE='college-town-v0.21.1';
 // Each file is cached on its own, so one that fails to download doesn't leave the others out (GREV Vibe).
 // The game's own script and style have a new name in every build, so their names are read out of the page. Without them
 // a first visit could not be opened again offline: they had been fetched before this worker was there to keep them.
